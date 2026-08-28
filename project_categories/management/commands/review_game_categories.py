@@ -1,6 +1,14 @@
+import re
 from django.core.management.base import BaseCommand
 from project_categories.models import ProjectCategory
 from repositories.models import Repository
+
+
+def _any_word(patterns, text):
+    """Word-boundary matching helper, replaces plain `pattern in text`
+    substring checks which incorrectly matched things like "ai" inside
+    "domain" or "auto" inside "automatic"."""
+    return any(re.search(r"\b" + re.escape(p) + r"\b", text) for p in patterns)
 
 
 class Command(BaseCommand):
@@ -82,7 +90,7 @@ class Command(BaseCommand):
                 "laravel",
                 "php",
             ]
-            if any(pattern in repo_name for pattern in web_patterns):
+            if _any_word(web_patterns, repo_name):
                 new_category = "Web"
                 confidence_boost = 20
 
@@ -96,7 +104,7 @@ class Command(BaseCommand):
                 "swift",
                 "kotlin",
             ]
-            if any(pattern in repo_name for pattern in mobile_patterns):
+            if _any_word(mobile_patterns, repo_name):
                 new_category = "Mobile"
                 confidence_boost = 25
 
@@ -110,13 +118,15 @@ class Command(BaseCommand):
                 "qt",
                 "gtk",
             ]
-            if any(pattern in repo_name for pattern in desktop_patterns):
+            if _any_word(desktop_patterns, repo_name):
                 new_category = "Desktop"
                 confidence_boost = 25
 
             # Check for AI patterns
+            # NOTE: previously `"ai" in repo_name` matched inside words like
+            # "domain", "container", "explain" -- now uses word boundaries.
             ai_patterns = ["ai", "ml", "learning", "neural", "gpt", "smart", "auto"]
-            if any(pattern in repo_name for pattern in ai_patterns):
+            if _any_word(ai_patterns, repo_name):
                 new_category = "AI"
                 confidence_boost = 20
 
@@ -129,49 +139,40 @@ class Command(BaseCommand):
                 "fingerprint",
                 "biometric",
             ]
-            if any(pattern in repo_name for pattern in iot_patterns):
+            if _any_word(iot_patterns, repo_name):
                 new_category = "IoT"
                 confidence_boost = 25
 
             # Check for CLI patterns
             cli_patterns = ["cli", "script", "terminal", "bash", "shell", "cmd", "tool"]
-            if any(pattern in repo_name for pattern in cli_patterns):
+            if _any_word(cli_patterns, repo_name):
                 new_category = "CLI"
                 confidence_boost = 20
 
             # Check for API patterns
             api_patterns = ["api", "rest", "graphql", "grpc", "service"]
-            if any(pattern in repo_name for pattern in api_patterns):
+            if _any_word(api_patterns, repo_name):
                 new_category = "API"
                 confidence_boost = 20
 
             # Check for Library patterns
             library_patterns = ["library", "sdk", "wrapper", "package", "module", "lib"]
-            if any(pattern in repo_name for pattern in library_patterns):
+            if _any_word(library_patterns, repo_name):
                 new_category = "Library"
                 confidence_boost = 20
 
             # Special case: if it has "app" in the name but not mobile-specific
-            if "app" in repo_name and not new_category:
+            if _any_word(["app"], repo_name) and not new_category:
                 # Check if it's a web app
-                if (
-                    "web" in repo_name
-                    or "react" in repo_name
-                    or "angular" in repo_name
-                    or "vue" in repo_name
-                ):
+                if _any_word(["web", "react", "angular", "vue"], repo_name):
                     new_category = "Web"
                     confidence_boost = 15
                 # Check if it's a mobile app
-                elif (
-                    "mobile" in repo_name
-                    or "android" in repo_name
-                    or "ios" in repo_name
-                ):
+                elif _any_word(["mobile", "android", "ios"], repo_name):
                     new_category = "Mobile"
                     confidence_boost = 15
                 # Check if it's a desktop app
-                elif "desktop" in repo_name or "electron" in repo_name:
+                elif _any_word(["desktop", "electron"], repo_name):
                     new_category = "Desktop"
                     confidence_boost = 15
 
@@ -179,26 +180,16 @@ class Command(BaseCommand):
             if new_category is None and primary_lang == "java":
                 # But Java could be many things - check description
                 if repo_description:
-                    if any(
-                        pattern in repo_description
-                        for pattern in ["game", "play", "gaming"]
-                    ):
+                    if _any_word(["game", "play", "gaming"], repo_description):
                         # Keep as Game if description mentions games
                         new_category = None
-                    elif any(
-                        pattern in repo_description
-                        for pattern in ["web", "spring", "rest"]
-                    ):
+                    elif _any_word(["web", "spring", "rest"], repo_description):
                         new_category = "Web"
                         confidence_boost = 15
-                    elif any(
-                        pattern in repo_description for pattern in ["mobile", "android"]
-                    ):
+                    elif _any_word(["mobile", "android"], repo_description):
                         new_category = "Mobile"
                         confidence_boost = 15
-                    elif any(
-                        pattern in repo_description for pattern in ["api", "service"]
-                    ):
+                    elif _any_word(["api", "service"], repo_description):
                         new_category = "API"
                         confidence_boost = 15
                     else:
@@ -218,7 +209,7 @@ class Command(BaseCommand):
                     "2d",
                     "3d",
                 ]
-                if not any(term in repo_name for term in game_terms):
+                if not _any_word(game_terms, repo_name):
                     # If no game terms, it might be misclassified
                     if primary_lang:
                         if primary_lang in ["python", "javascript", "typescript"]:

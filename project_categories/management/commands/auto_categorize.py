@@ -53,7 +53,7 @@ class Command(BaseCommand):
         category_rules = {
             "Web": {
                 "patterns": [
-                    r"web",
+                    r"\bweb\b",
                     r"website",
                     r"frontend",
                     r"front-end",
@@ -79,12 +79,12 @@ class Command(BaseCommand):
                     r"blog",
                     r"portfolio",
                     r"e-commerce",
-                    r"shop",
-                    r"store",
+                    r"\bshop\b",
+                    r"\bstore\b",
                     r"dashboard",
-                    r"admin",
+                    r"\badmin\b",
                     r"laravel",
-                    r"php",
+                    r"\bphp\b",
                 ],
                 "weight": 3,
                 "name_boost": True,
@@ -103,9 +103,9 @@ class Command(BaseCommand):
             "Mobile": {
                 "patterns": [
                     r"mobile",
-                    r"app",
+                    r"\bapp\b",
                     r"android",
-                    r"ios",
+                    r"\bios\b",
                     r"iphone",
                     r"ipad",
                     r"react-native",
@@ -117,7 +117,6 @@ class Command(BaseCommand):
                     r"capacitor",
                     r"ionic",
                     r"xamarin",
-                    r"ui",
                     r"android app",
                     r"ios app",
                     r"mobile app",
@@ -131,19 +130,19 @@ class Command(BaseCommand):
                     r"desktop",
                     r"windows",
                     r"macos",
-                    r"linux",
+                    r"\blinux\b",
                     r"electron",
                     r"tauri",
-                    r"qt",
-                    r"gtk",
+                    r"\bqt\b",
+                    r"\bgtk\b",
                     r"win32",
                     r"winforms",
-                    r"wpf",
+                    r"\bwpf\b",
                     r"slint",
                     r"desktop app",
-                    r"download",
+                    r"\bdownload\b",
                     r"installer",
-                    r"setup",
+                    r"\bsetup\b",
                 ],
                 "weight": 4,
                 "name_boost": True,
@@ -151,19 +150,19 @@ class Command(BaseCommand):
             },
             "AI": {
                 "patterns": [
-                    r"ai",
+                    r"\bai\b",
                     r"artificial[- ]?intelligence",
                     r"machine[- ]?learning",
-                    r"ml",
+                    r"\bml\b",
                     r"deep[- ]?learning",
                     r"neural",
                     r"transformer",
-                    r"llm",
-                    r"gpt",
+                    r"\bllm\b",
+                    r"\bgpt\b",
                     r"tensorflow",
                     r"pytorch",
                     r"keras",
-                    r"nlp",
+                    r"\bnlp\b",
                     r"computer[- ]?vision",
                     r"data[- ]?science",
                     r"analytics",
@@ -173,8 +172,8 @@ class Command(BaseCommand):
                     r"sentiment",
                     r"chatbot",
                     r"intelligent",
-                    r"auto",
-                    r"smart",
+                    r"\bauto\b",
+                    r"\bsmart\b",
                 ],
                 "weight": 5,
                 "name_boost": True,
@@ -182,16 +181,16 @@ class Command(BaseCommand):
             },
             "API": {
                 "patterns": [
-                    r"api",
-                    r"rest",
+                    r"\bapi\b",
+                    r"\brest\b",
                     r"restful",
                     r"graphql",
                     r"grpc",
                     r"microservice",
-                    r"service",
+                    r"\bservice\b",
                     r"endpoint",
                     r"gateway",
-                    r"proxy",
+                    r"\bproxy\b",
                     r"websocket",
                     r"fastapi",
                     r"apollo",
@@ -211,19 +210,19 @@ class Command(BaseCommand):
             },
             "CLI": {
                 "patterns": [
-                    r"cli",
+                    r"\bcli\b",
                     r"command[- ]?line",
                     r"terminal",
                     r"console",
-                    r"shell",
-                    r"bash",
-                    r"script",
-                    r"cmd",
-                    r"tool",
+                    r"\bshell\b",
+                    r"\bbash\b",
+                    r"\bscript\b",
+                    r"\bcmd\b",
+                    r"\btool\b",
                     r"utility",
                     r"automation",
                     r"cobra",
-                    r"click",
+                    r"\bclick\b",
                     r"argparse",
                 ],
                 "weight": 4,
@@ -232,7 +231,7 @@ class Command(BaseCommand):
             },
             "IoT": {
                 "patterns": [
-                    r"iot",
+                    r"\biot\b",
                     r"internet[- ]?of[- ]?things",
                     r"arduino",
                     r"esp32",
@@ -243,7 +242,7 @@ class Command(BaseCommand):
                     r"firmware",
                     r"mqtt",
                     r"bluetooth",
-                    r"ble",
+                    r"\bble\b",
                     r"zigbee",
                     r"microcontroller",
                     r"fingerprint",
@@ -255,12 +254,12 @@ class Command(BaseCommand):
             },
             "Game": {
                 "patterns": [
-                    r"game",
+                    r"\bgame\b",
                     r"gaming",
-                    r"play",
+                    r"\bplay\b",
                     r"player",
-                    r"2d",
-                    r"3d",
+                    r"\b2d\b",
+                    r"\b3d\b",
                     r"unity",
                     r"unreal",
                     r"godot",
@@ -274,7 +273,7 @@ class Command(BaseCommand):
                     r"raylib",
                     r"puzzle",
                     r"platformer",
-                    r"level",
+                    r"\blevel\b",
                     r"word[- ]?search",
                 ],
                 "weight": 5,
@@ -284,20 +283,20 @@ class Command(BaseCommand):
             "Library": {
                 "patterns": [
                     r"library",
-                    r"sdk",
+                    r"\bsdk\b",
                     r"wrapper",
                     r"binding",
                     r"toolkit",
-                    r"package",
-                    r"module",
-                    r"pip",
-                    r"npm",
+                    r"\bpackage\b",
+                    r"\bmodule\b",
+                    r"\bpip\b",
+                    r"\bnpm\b",
                     r"crates",
-                    r"gem",
+                    r"\bgem\b",
                     r"composer",
-                    r"lib",
+                    r"\blib\b",
                     r"api[- ]?wrapper",
-                    r"client",
+                    r"\bclient\b",
                 ],
                 "weight": 4,
                 "name_boost": True,
@@ -377,7 +376,7 @@ class Command(BaseCommand):
                             matches.append(f"primary:{boost_lang}")
 
                 if category == "Web" and re.search(
-                    r"web|website|blog|portfolio|crud|react|django|laravel|php",
+                    r"\bweb\b|website|blog|portfolio|crud|react|django|laravel|\bphp\b",
                     repo_name,
                     re.IGNORECASE,
                 ):
@@ -385,7 +384,7 @@ class Command(BaseCommand):
                     matches.append("name_boost:web_clear")
 
                 if category == "Mobile" and re.search(
-                    r"mobile|android|ios|app|react-native|flutter",
+                    r"mobile|android|\bios\b|\bapp\b|react-native|flutter",
                     repo_name,
                     re.IGNORECASE,
                 ):
@@ -393,13 +392,15 @@ class Command(BaseCommand):
                     matches.append("name_boost:mobile_clear")
 
                 if category == "AI" and re.search(
-                    r"ai|ml|learning|neural|gpt|smart|auto", repo_name, re.IGNORECASE
+                    r"\bai\b|\bml\b|learning|neural|\bgpt\b|\bsmart\b|\bauto\b",
+                    repo_name,
+                    re.IGNORECASE,
                 ):
                     score += 10
                     matches.append("name_boost:ai_clear")
 
                 if category == "IoT" and re.search(
-                    r"esp32|arduino|sensor|iot|fingerprint|biometric",
+                    r"esp32|arduino|sensor|\biot\b|fingerprint|biometric",
                     repo_name,
                     re.IGNORECASE,
                 ):
@@ -407,31 +408,37 @@ class Command(BaseCommand):
                     matches.append("name_boost:iot_clear")
 
                 if category == "Game" and re.search(
-                    r"game|word-search|puzzle|platformer", repo_name, re.IGNORECASE
+                    r"\bgame\b|word-search|puzzle|platformer", repo_name, re.IGNORECASE
                 ):
                     score += 10
                     matches.append("name_boost:game_clear")
 
                 if category == "CLI" and re.search(
-                    r"cli|script|terminal|bash|shell", repo_name, re.IGNORECASE
+                    r"\bcli\b|\bscript\b|terminal|\bbash\b|\bshell\b",
+                    repo_name,
+                    re.IGNORECASE,
                 ):
                     score += 10
                     matches.append("name_boost:cli_clear")
 
                 if category == "Library" and re.search(
-                    r"library|sdk|wrapper|package|module", repo_name, re.IGNORECASE
+                    r"library|\bsdk\b|wrapper|\bpackage\b|\bmodule\b",
+                    repo_name,
+                    re.IGNORECASE,
                 ):
                     score += 10
                     matches.append("name_boost:library_clear")
 
                 if category == "API" and re.search(
-                    r"api|rest|graphql|grpc", repo_name, re.IGNORECASE
+                    r"\bapi\b|\brest\b|graphql|grpc", repo_name, re.IGNORECASE
                 ):
                     score += 10
                     matches.append("name_boost:api_clear")
 
                 if category == "Desktop" and re.search(
-                    r"desktop|electron|windows|macos|linux", repo_name, re.IGNORECASE
+                    r"desktop|electron|windows|macos|\blinux\b",
+                    repo_name,
+                    re.IGNORECASE,
                 ):
                     score += 10
                     matches.append("name_boost:desktop_clear")
@@ -526,27 +533,31 @@ class Command(BaseCommand):
             new_category = None
 
             if re.search(
-                r"web|website|frontend|react|vue|angular|html|css|blog|portfolio",
+                r"\bweb\b|website|frontend|react|vue|angular|html|css|blog|portfolio",
                 repo_name,
             ):
                 new_category = "Web"
-            elif re.search(r"mobile|android|ios|app|react-native|flutter", repo_name):
+            elif re.search(
+                r"mobile|android|\bios\b|\bapp\b|react-native|flutter", repo_name
+            ):
                 new_category = "Mobile"
             elif re.search(r"desktop|electron|windows|macos", repo_name):
                 new_category = "Desktop"
             elif (
-                re.search(r"ai|ml|learning|neural|smart|auto|python", repo_name)
+                re.search(
+                    r"\bai\b|\bml\b|learning|neural|\bsmart\b|\bauto\b", repo_name
+                )
                 and repo.primary_language
                 and "python" in repo.primary_language.lower()
             ):
                 new_category = "AI"
-            elif re.search(r"esp32|arduino|sensor|iot", repo_name):
+            elif re.search(r"esp32|arduino|sensor|\biot\b", repo_name):
                 new_category = "IoT"
-            elif re.search(r"script|cli|bash|shell", repo_name):
+            elif re.search(r"\bscript\b|\bcli\b|\bbash\b|\bshell\b", repo_name):
                 new_category = "CLI"
-            elif re.search(r"api|rest|graphql", repo_name):
+            elif re.search(r"\bapi\b|\brest\b|graphql", repo_name):
                 new_category = "API"
-            elif re.search(r"library|sdk|package|module", repo_name):
+            elif re.search(r"library|\bsdk\b|\bpackage\b|\bmodule\b", repo_name):
                 new_category = "Library"
 
             if new_category:

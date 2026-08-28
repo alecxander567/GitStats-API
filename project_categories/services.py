@@ -68,7 +68,6 @@ class CategoryService:
             "machine learning": "AI",
             "ai": "AI",
             "data science": "AI",
-            "r": "AI",
             "keras": "AI",
             "opencv": "AI",
             "nlp": "AI",
@@ -93,7 +92,6 @@ class CategoryService:
             "arduino": "IoT",
             "raspberry": "IoT",
             "firmware": "IoT",
-            "c": "IoT",
             # Game Development
             "unity": "Game",
             "unreal": "Game",
@@ -121,7 +119,7 @@ class CategoryService:
             "auth": "API",
             "oauth": "API",
             # Python
-            "python": "Web",
+            "python": "AI",
             # Default / long tail (duplicate keys collapse to one entry each,
             # which is fine since they all map to the same category)
             "perl": "CLI",
@@ -131,8 +129,14 @@ class CategoryService:
             "scala": "API",
             "clojure": "Web",
             "assembly": "IoT",
-            "system": "IoT",
             "lua": "Game",
+            # NOTE: single-letter keys ("r", "c", "system") were removed.
+            # They matched as substrings of unrelated language names
+            # (e.g. "c" matched inside "TypeScript", "JavaScript", "C#";
+            # "r" matched inside almost any string containing that letter),
+            # which was silently misclassifying repositories. If you want
+            # R or bare C to map somewhere, they need to go through the
+            # exact-match branch below instead of the fuzzy fallback.
         }
 
     def get_category_for_language(self, language):
@@ -140,17 +144,21 @@ class CategoryService:
         if not language:
             return None
 
-        language_lower = language.lower()
+        language_lower = language.lower().strip()
 
         # Check for exact match first
         if language_lower in self.category_map:
             return self.category_map[language_lower]
 
         # Check for partial matches, longest key first, so specific keys
-        # (e.g. "react native") take priority over short, generic ones
-        # (e.g. "c", "r", "go") that could otherwise match by accident
-        # as a substring of an unrelated language name.
+        # (e.g. "react native") take priority over short, generic ones.
+        # Keys of length <= 2 are excluded from substring fallback matching
+        # entirely -- short keys like "r"/"c"/"go" match as substrings of
+        # unrelated words (e.g. "go" inside "django", "mongo", "algorithm")
+        # and should only ever be trusted on an exact match, handled above.
         for key in self._sorted_keys:
+            if len(key) <= 2:
+                continue
             if key in language_lower:
                 return self.category_map[key]
 
