@@ -5,6 +5,7 @@ from datetime import timedelta
 import re
 from repositories.models import Repository
 from analytics.models import ContributorActivity
+from languages.usage import get_language_usage
 
 
 class ReadmeGenerator:
@@ -94,20 +95,14 @@ class ReadmeGenerator:
             }
 
         try:
-            # Top 5 languages
-            language_stats = {}
-            repos = Repository.objects.filter(user=self.user)
-            for repo in repos:
-                if repo.primary_language:
-                    language_stats[repo.primary_language] = (
-                        language_stats.get(repo.primary_language, 0) + 1
-                    )
-
-            sorted_languages = sorted(
-                language_stats.items(), key=lambda x: x[1], reverse=True
-            )[:5]
+            # Top 5 languages by usage percentage (code volume)
             self.data["languages"] = [
-                {"name": lang, "count": count} for lang, count in sorted_languages
+                {
+                    "name": item["language"],
+                    "bytes": item["bytes"],
+                    "percentage": item["percentage"],
+                }
+                for item in get_language_usage(self.user)[:5]
             ]
         except Exception:
             self.data["languages"] = []
@@ -310,7 +305,10 @@ class ReadmeGenerator:
             languages = data.get("languages", [])
             if languages:
                 lang_string = ", ".join(
-                    [f"{lang['name']} ({lang['count']} repos)" for lang in languages]
+                    [
+                        f"{lang['name']} ({float(lang['percentage']):.1f}%)"
+                        for lang in languages
+                    ]
                 )
                 content = content.replace("{{languages.top_5}}", lang_string)
             else:

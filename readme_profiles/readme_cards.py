@@ -17,6 +17,7 @@ from django.views import View
 from django.db.models import Sum
 from users.models import User
 from repositories.models import Repository
+from languages.usage import get_language_usage
 
 # Card colors - dark theme, tweak freely
 BG_COLOR = "#0d1117"
@@ -95,18 +96,8 @@ def build_stats_svg(user):
 
 
 def build_languages_svg(user):
-    """Top-5 language breakdown as horizontal bars."""
-    repos = Repository.objects.filter(user=user)
-    language_counts = {}
-    for repo in repos:
-        if repo.primary_language:
-            language_counts[repo.primary_language] = (
-                language_counts.get(repo.primary_language, 0) + 1
-            )
-
-    sorted_languages = sorted(
-        language_counts.items(), key=lambda x: x[1], reverse=True
-    )[:5]
+    """Top-5 language breakdown as horizontal bars, by code usage percentage."""
+    sorted_languages = get_language_usage(user)[:5]
 
     width = 420
     row_height = 40
@@ -120,12 +111,13 @@ def build_languages_svg(user):
               font-size="14" fill="{MUTED_COLOR}">No languages detected</text>
         """
     else:
-        max_count = sorted_languages[0][1]
         bar_max_width = width - padding * 2 - 90
         bars = []
-        for i, (lang, count) in enumerate(sorted_languages):
+        for i, item in enumerate(sorted_languages):
+            lang = item["language"]
+            percentage = float(item["percentage"])
             y = header_height + i * row_height
-            bar_width = max(int((count / max_count) * bar_max_width), 4)
+            bar_width = max(int((percentage / 100) * bar_max_width), 4)
             color = ACCENT_COLORS[i % len(ACCENT_COLORS)]
             bars.append(f"""
             <text x="{padding}" y="{y + 15}" font-family="'Segoe UI', Ubuntu, sans-serif"
@@ -135,7 +127,7 @@ def build_languages_svg(user):
             <rect x="{padding}" y="{y + 22}" width="{bar_width}" height="8" rx="4"
                   fill="{color}"/>
             <text x="{width - padding}" y="{y + 15}" font-family="'Segoe UI', Ubuntu, sans-serif"
-                  font-size="13" fill="{MUTED_COLOR}" text-anchor="end">{count} repos</text>
+                  font-size="13" fill="{MUTED_COLOR}" text-anchor="end">{percentage:.1f}%</text>
             """)
         bars_svg = "".join(bars)
 

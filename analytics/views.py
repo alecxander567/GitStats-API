@@ -27,6 +27,7 @@ from .serializers import (
     ContributorActivityBulkCreateSerializer,
 )
 from repositories.models import Repository
+from languages.usage import get_language_usage
 
 
 class RepositoryStatsViewSet(viewsets.ModelViewSet):
@@ -135,10 +136,12 @@ class RepositoryStatsViewSet(viewsets.ModelViewSet):
         most_starred = max(latest_stats.values(), key=lambda x: x.stars)
         most_forked = max(latest_stats.values(), key=lambda x: x.forks)
 
-        language_dist = {}
-        for stat in latest_stats.values():
-            lang = stat.language or "Unknown"
-            language_dist[lang] = language_dist.get(lang, 0) + 1
+        # Language usage percentage by code volume (bytes) across the user's
+        # repositories, not by repository count.
+        language_dist = {
+            item["language"]: item["percentage"]
+            for item in get_language_usage(user)
+        }
 
         last_updated = max(stat.collected_at for stat in latest_stats.values())
 

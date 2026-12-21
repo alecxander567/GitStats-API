@@ -50,6 +50,36 @@ class Command(BaseCommand):
         else:
             repositories = Repository.objects.all()
 
+        # Try AI categorization first (OpenRouter). Repositories the AI does not
+        # return fall back to the rule-based scoring below.
+        from project_categories.ai_service import AICategoryService
+
+        ai_service = AICategoryService()
+        repo_list = list(repositories.prefetch_related("languages"))
+        ai_results = ai_service.categorize_repositories(repo_list)
+        ai_count = 0
+        for repo in repo_list:
+            if repo.id not in ai_results:
+                continue
+            category_name, confidence = ai_results[repo.id]
+            ProjectCategory.objects.filter(repository=repo).exclude(
+                category=category_name
+            ).delete()
+            ProjectCategory.objects.update_or_create(
+                repository=repo,
+                category=category_name,
+                defaults={"confidence": confidence},
+            )
+            ai_count += 1
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"AI categorized: {repo.full_name} -> {category_name} ({confidence:.1f}%)"
+                )
+            )
+        if ai_count:
+            self.stdout.write(f"AI categorized {ai_count} repositories")
+        repositories = repositories.exclude(id__in=list(ai_results.keys()))
+
         category_rules = {
             "Web": {
                 "patterns": [

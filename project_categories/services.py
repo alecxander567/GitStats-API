@@ -1,4 +1,5 @@
 from .models import ProjectCategory
+from .ai_service import AICategoryService
 from repositories.models import Repository
 from django.contrib.auth import get_user_model
 from django.db import transaction
@@ -10,6 +11,7 @@ class CategoryService:
     """Service for categorizing repositories"""
 
     def __init__(self):
+        self.ai = AICategoryService()
         self.category_map = self._get_category_map()
         # Pre-sort keys longest-first so multi-word/more specific keys
         # (e.g. "react native") win over short, generic ones (e.g. "c", "r")
@@ -223,31 +225,43 @@ class CategoryService:
         # Low confidence for others
         return low_confidence
 
-    @transaction.atomic
-    def categorize_all_repositories(self):
-        """Categorize all repositories"""
-        repos = Repository.objects.select_related("user").all()
+    def categorize_all_repositories(self, repositories=None):
+        """Categorize repositories with AI, with a language-based fallback.
+
+        Each repository gets one category. Old categories for a repository are
+        removed so a re-sync never leaves stale categories behind.
+        """
+        if repositories is None:
+            repos = list(
+                Repository.objects.select_related("user").prefetch_related("languages")
+            )
+        else:
+            repos = list(repositories)
+
+        # Call the AI outside the DB transaction so no locks are held during
+        # network requests.
+        ai_results = self.ai.categorize_repositories(repos)
+
         count = 0
+        with transaction.atomic():
+            for repo in repos:
+                if repo.id in ai_results:
+                    category_name, confidence = ai_results[repo.id]
+                else:
+                    category_name = self.get_category_for_language(
+                        repo.primary_language
+                    )
+                    if not category_name:
+                        continue
+                    confidence = self.calculate_confidence(repo, category_name)
 
-        for repo in repos:
-            category_name = self.get_category_for_language(repo.primary_language)
-
-            if category_name:
-                confidence = self.calculate_confidence(repo, category_name)
-
-                # `category` must be part of the lookup (not just `defaults`)
-                # to match the model's unique_together = ["repository", "category"].
-                # Without it, update_or_create() effectively does
-                # .get(repository=repo), which either overwrites an
-                # unrelated existing category row for that repo, or raises
-                # MultipleObjectsReturned once a repo has more than one
-                # category row (e.g. created via the bulk_create endpoint).
+                ProjectCategory.objects.filter(repository=repo).exclude(
+                    category=category_name
+                ).delete()
                 ProjectCategory.objects.update_or_create(
                     repository=repo,
                     category=category_name,
-                    defaults={
-                        "confidence": confidence,
-                    },
+                    defaults={"confidence": confidence},
                 )
                 count += 1
 
